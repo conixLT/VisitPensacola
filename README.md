@@ -1,43 +1,128 @@
-# Visit Pensacola (GitHub Pages version)
+# 🌴 Visit Pensacola
 
-Same site as the local version, but it needs **no Python and no server**.
-`assets/store.js` does the job `server.py` + `local.db` used to do, saving data in the visitor's browser.
+A tourism guide website for Pensacola, Florida: events, things to do, places to stay, food and shopping, plus a personal trip planner with accounts, favorites, an itinerary, and a rewards check-in.
 
-## Put it online (GitHub Pages)
-1. Create a new repository on github.com (public, e.g. `visit-pensacola`).
-2. Upload **everything in this folder** (index.html, assets/, .nojekyll, etc.) to the repo root.
-   Tip: on the repo page choose **Add file > Upload files**, drag the contents in, and commit.
-3. Repo **Settings > Pages**. Under "Build and deployment" set Source to **Deploy from a branch**,
-   Branch **main**, folder **/ (root)**, then Save.
-4. After about a minute your site is at `https://YOUR-USERNAME.github.io/visit-pensacola/`.
+It's a plain HTML, CSS and JavaScript site with **no build step and no server**, so it runs free on GitHub Pages.
 
-To test on your own computer first: open a terminal in this folder and run `python3 -m http.server 8000`,
-then go to http://localhost:8000. (Opening index.html by double-click can block logins.)
+> **Live site:** `https://YOUR-USERNAME.github.io/YOUR-REPO/` (replace after you turn on Pages)
 
-## What gets saved, and where
-| Thing | Saved in | Who can see it |
+> **Disclaimer:** This is an independent demo guide. It is not affiliated with any government or official tourism organization. Business info and event dates must be verified with each business or organizer.
+
+---
+
+## Features
+
+**For visitors**
+- **5 simple tabs:** Home, Things to Do, Places to Stay, Eat & Shop, My Trip
+- **Events:** Coming up, Every year, and Past views, with websites and photos
+- **Everyday things to do:** beaches, parks, history, music and nightlife
+- **Search and filter** across food, shopping and lodging
+- **My Trip** (log in to use):
+  - ♥ **Saved** places
+  - 🗓️ **Itinerary** builder you can reorder and print
+  - ⭐ **Rewards:** daily check-in with points and streak bonuses
+  - 💬 **Help:** send a question and read replies
+- Mobile-friendly layout with a bottom tab bar, keyboard navigation, and reduced-motion support
+
+**For the admin** (`/admin.html`)
+- **Tickets:** read and answer visitor questions
+- **Accounts:** view accounts, promote or remove them
+- **Events:** add, edit, publish/unpublish, delete, with photo upload
+- **Photos:** upload a real photo for any place
+
+---
+
+## How it works
+
+GitHub Pages only serves static files, so there is no Python or database behind this site. Instead, `assets/store.js` acts as the backend and saves data in the visitor's own browser (`localStorage`). The pages call the same `api()` function as before, so the design and features are unchanged.
+
+| Data | Saved in | Visible to |
 |---|---|---|
-| Accounts, passwords (hashed), points, streaks | visitor's browser | only that browser |
-| Favorites, itinerary, support tickets | visitor's browser | only that browser |
-| Admin edits to events, uploaded photos, ticket replies | **your** browser | only you, on that device |
-| The event list everyone sees | `SEED_EVENTS` in `assets/store.js` | everyone |
+| Accounts, hashed passwords, points, streaks | the visitor's browser | only that browser |
+| Favorites, itinerary, support tickets | the visitor's browser | only that browser |
+| Admin edits to events, uploaded photos, replies | the admin's browser | only that browser |
+| The shared event list | `SEED_EVENTS` in `assets/store.js` | everyone |
 
-**Admin login:** username `ConnorLemaster` + your password, then open `/admin.html`.
-The old "first signup becomes admin" rule was removed so visitors can't make themselves admin.
+---
 
-## Changing things for EVERYONE
-- **Events:** edit the `SEED_EVENTS` list at the top of `assets/store.js`, then raise `SEED_VERSION` by 1
-  (1 -> 2). Visitors get any new events the next time they load the site. Their own data is untouched.
-- **Places** (restaurants, hotels...): edit the `DATA` list at the top of `assets/app.js`.
-- **Photos:** add `.jpg` files to `assets/img/` using the names in `assets/img/PHOTO-NAMES.txt`.
-  (Photos uploaded through the Admin > Photos tab only show in your own browser.)
+## Project structure
 
-## Limits to know about
-- Clearing browser data (or switching phone/computer) wipes a visitor's account and favorites.
-- Browsers allow roughly 5 MB of saved data, so only a handful of admin-uploaded photos fit.
-- There is no real security. Anyone can edit their own browser's data, and the admin check only
-  protects your own browser. That's fine for a demo, not for real customer accounts.
+```
+├── index.html                 Home
+├── things-to-do.html          Events + everyday things to do
+├── places-to-stay.html        Lodging
+├── food-and-drink.html        Food & Drink + Shopping
+├── plan-your-trip.html        My Trip (plan, saved, itinerary, rewards, help)
+├── login.html / signup.html   Accounts
+├── admin.html                 Admin panel
+├── privacy.html / terms.html  Legal pages
+├── events.html, explore.html, shopping.html, favorites.html,
+│   my-itinerary.html, rewards.html, support.html   (old links that redirect to the tabs above)
+└── assets/
+    ├── app.js                 Pages, listings, and the DATA list of places
+    ├── admin.js               Admin panel
+    ├── store.js               Browser backend + shared event list
+    ├── style.css              Styles
+    └── img/                   Photos (see PHOTO-NAMES.txt)
+```
 
-## Going further (real shared accounts / tickets)
-If you want visitors' tickets to reach you, or accounts that work on any device, you need a hosted
-backend (for example Supabase or Firebase). Only the `api()` function in `assets/app.js` would need to change.
+---
+
+## Run it locally
+
+Any simple static server works. With Python installed:
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open <http://localhost:8000>.
+
+Don't open `index.html` by double-clicking it. Browsers can block logins on `file://` pages.
+
+---
+
+## Deploy to GitHub Pages
+
+1. Create a repository and upload all the files to the root, including the hidden `.nojekyll` file.
+2. Go to **Settings → Pages**.
+3. Under *Build and deployment*, choose **Deploy from a branch**, select **main** and **/ (root)**, then **Save**.
+4. Wait about a minute, then visit `https://YOUR-USERNAME.github.io/YOUR-REPO/`.
+
+---
+
+## Customizing
+
+| To change... | Edit... |
+|---|---|
+| Events everyone sees | The `SEED_EVENTS` list at the top of `assets/store.js`, then raise `SEED_VERSION` by 1 |
+| Restaurants, hotels, attractions, shops | The `DATA` list at the top of `assets/app.js` (`u:` is the website) |
+| Photos | Add `.jpg` files to `assets/img/` using the names in `assets/img/PHOTO-NAMES.txt` |
+| Colors and layout | `assets/style.css` |
+| Page text | Edit the `.html` files directly |
+
+**Admin access:** the built-in admin account is defined by `SEED_ADMIN` in `assets/store.js` (only a salted password hash is stored). Log in on `login.html`, then open `/admin.html`.
+
+---
+
+## Limitations
+
+- **Data is per browser.** Clearing site data or switching devices removes a visitor's account and favorites.
+- **Support tickets stay in the visitor's browser,** so the site owner can't receive them.
+- **Admin edits only show in the admin's own browser.** Use the customizing steps above to publish changes to everyone.
+- **Storage is about 5 MB** per browser, so only a few admin-uploaded photos fit.
+- **There is no real security.** Anyone can edit their own browser's data. This is fine for a demo but not for real customer accounts.
+
+---
+
+## Roadmap ideas
+
+- Move accounts, tickets, and events to a hosted backend (such as Supabase or Firebase) for shared data across devices. Only the `api()` function in `assets/app.js` needs to change.
+- Compress the largest photos in `assets/img/` for faster loading.
+- Add real business photos and verified links where the site still shows "Sample photo" or "Find website."
+
+---
+
+## License
+
+Add a license before sharing widely (for example MIT for the code). Photos in `assets/img/` may have their own usage terms. Only publish photos you own or are licensed to use.
