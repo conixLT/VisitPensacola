@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Admin | Visit Pensacola</title>
+    <meta
+      name="description"
+      content="Visit Pensacola: tourism guide for Pensacola, Florida."
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body data-page="admin">
+    <main id="main">
+      <h1>Admin</h1>
+      <p id="msg">Admins only.</p>
+      <div id="adm" hidden>
+        <div class="tabs" role="tablist" id="atabs">
+          <button class="tab" role="tab" data-t="tickets">Tickets <small id="tc"></small></button>
+          <button class="tab" role="tab" data-t="accounts">Accounts <small id="ac"></small></button>
+          <button class="tab" role="tab" data-t="events">Events</button>
+          <button class="tab" role="tab" data-t="photos">Photos</button>
+        </div>
+        <section id="p-tickets"></section>
+        <section id="p-accounts" hidden></section>
+        <section id="p-events" hidden></section>
+        <section id="p-photos" hidden></section>
+      </div>
+    </main>
+    <script src="assets/store.js"></script>
+    <script src="assets/app.js"></script>
+    <script src="assets/admin.js"></script>
+  </body>
+</html>
