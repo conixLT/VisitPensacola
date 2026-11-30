@@ -136,8 +136,8 @@ READY.then(async () => {
   function photos() {
     const P = $("#p-photos");
     const secs = { explore: "Explore", things: "Things to do", stay: "Places to stay", food: "Food & drink", shop: "Shopping" };
-    P.innerHTML = `<p>Upload a real photo for any place. It is resized in your browser and saved in this browser, replacing the sample photo (photos you upload here are only visible in this browser; to show a photo to everyone, add it to <code>assets/img/</code> in your GitHub repo with the file name listed in PHOTO-NAMES.txt). Only upload photos you own or are licensed to use.</p>` +
-      Object.entries(secs).map(([k, t]) => `<h2>${t}</h2><div class="grid">${DATA.filter((x) => x.p == k).map((x) => `<div class="card">${photo(x, EMOJI[k])}<div class="b"><b>${esc(x.n)}</b><label class="btn alt up">Upload photo<input type="file" accept="image/*" hidden data-n="${esc(x.n)}"></label></div></div>`).join("")}</div>`).join("");
+    P.innerHTML = `<p>Upload a real photo for any place. It is resized in your browser and saved in this browser, replacing the sample photo (photos you upload here are only visible in this browser; to show a photo to everyone, upload the .jpg to your GitHub repo with the file name listed in PHOTO-NAMES.txt). Only upload photos you own or are licensed to use.</p>` +
+      Object.entries(secs).map(([k, t]) => `<h2>${t}</h2><div class="grid">${DATA.filter((x) => x.p == k).map((x) => `<div class="card">${photo(x)}<div class="b"><b>${esc(x.n)}</b><label class="btn alt up">Upload photo<input type="file" accept="image/*" hidden data-n="${esc(x.n)}"></label></div></div>`).join("")}</div>`).join("");
     P.onchange = async (e) => {
       const f = e.target.files?.[0], n = e.target.dataset.n; if (!f) return;
       try {

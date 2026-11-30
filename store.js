@@ -33,7 +33,7 @@
           "url": "https://visitpensacolabeach.com/whats-happening-calendar/",
           "recurs": 1,
           "typical": "Late January",
-          "image": "assets/img/pensacola-beach.jpg"
+          "image": "pensacola-beach.jpg"
       },
       {
           "title": "Pensacola Beach Crawfish Festival",
@@ -44,7 +44,7 @@
           "url": "https://visitpensacolabeach.com/whats-happening-calendar/",
           "recurs": 1,
           "typical": "Mid-April",
-          "image": "assets/img/sample-gulf-seafood-restaurant.jpg"
+          "image": "sample-gulf-seafood-restaurant.jpg"
       },
       {
           "title": "Fourth of July at Hunter Amphitheater",
@@ -55,7 +55,7 @@
           "url": "https://www.visitpensacola.com/events/",
           "recurs": 1,
           "typical": "July 4",
-          "image": "assets/img/hero.jpg"
+          "image": "hero.jpg"
       },
       {
           "title": "Pensacola Beach Air Show",
@@ -66,7 +66,7 @@
           "url": "https://visitpensacolabeach.com/whats-happening-calendar/",
           "recurs": 1,
           "typical": "Summer (July)",
-          "image": "assets/img/national-naval-aviation-museum.jpg"
+          "image": "national-naval-aviation-museum.jpg"
       },
       {
           "title": "Taste of the Beach",
@@ -77,7 +77,7 @@
           "url": "https://visitpensacolabeach.com/whats-happening-calendar/",
           "recurs": 1,
           "typical": "Late October / early November",
-          "image": "assets/img/seafood-dining.jpg"
+          "image": "seafood-dining.jpg"
       },
       {
           "title": "Blue Angels Homecoming Airshow",
@@ -88,7 +88,7 @@
           "url": "https://www.blueangels.navy.mil/",
           "recurs": 1,
           "typical": "Early November",
-          "image": "assets/img/aviation-museum-visit.jpg"
+          "image": "aviation-museum-visit.jpg"
       },
       {
           "title": "Great Gulfcoast Arts Festival",
@@ -99,7 +99,7 @@
           "url": "https://www.ggaf.org/visit",
           "recurs": 1,
           "typical": "First or second weekend of November",
-          "image": "assets/img/sample-art-gallery.jpg"
+          "image": "sample-art-gallery.jpg"
       },
       {
           "title": "Frank Brown International Songwriters' Festival",
@@ -110,7 +110,7 @@
           "url": "https://www.visitpensacola.com/events/frank-brown-international-songwriters-festival1/",
           "recurs": 1,
           "typical": "Early to mid November",
-          "image": "assets/img/historic-downtown.jpg"
+          "image": "historic-downtown.jpg"
       },
       {
           "title": "Winterfest",
@@ -121,7 +121,7 @@
           "url": "https://www.pensacolawinterfest.org/",
           "recurs": 1,
           "typical": "Late November through Christmas Eve",
-          "image": "assets/img/historic-downtown-pensacola.jpg"
+          "image": "historic-downtown-pensacola.jpg"
       },
       {
           "title": "Snowball Derby",
@@ -143,7 +143,7 @@
           "url": "https://visitpensacola.com/events/signature-events",
           "recurs": 1,
           "typical": "Early December",
-          "image": "assets/img/historic-downtown.jpg"
+          "image": "historic-downtown.jpg"
       },
       {
           "title": "Holiday Lighted Boat Parade",
@@ -154,7 +154,7 @@
           "url": "https://visitpensacolabeach.com/whats-happening-calendar/",
           "recurs": 1,
           "typical": "Early December",
-          "image": "assets/img/waterfront-activities.jpg"
+          "image": "waterfront-activities.jpg"
       },
       {
           "title": "Pensacon",
@@ -176,7 +176,7 @@
           "url": "https://visitpensacola.com/events/signature-events",
           "recurs": 1,
           "typical": "Carnival season, ending on Fat Tuesday (Feb-Mar)",
-          "image": "assets/img/historic-downtown-pensacola.jpg"
+          "image": "historic-downtown-pensacola.jpg"
       },
       {
           "title": "Polar Bear Plunge",
@@ -187,7 +187,7 @@
           "url": "https://visitpensacolabeach.com/whats-happening-calendar/",
           "recurs": 1,
           "typical": "January",
-          "image": "assets/img/beach-day-on-santa-rosa-island.jpg"
+          "image": "beach-day-on-santa-rosa-island.jpg"
       },
       {
           "title": "Pensacola Greek Festival",
@@ -209,7 +209,7 @@
           "url": "https://www.visitpensacola.com/events/",
           "recurs": 1,
           "typical": "Fall",
-          "image": "assets/img/seafood-dining.jpg"
+          "image": "seafood-dining.jpg"
       },
       {
           "title": "Bands on the Beach",
@@ -220,7 +220,7 @@
           "url": "https://visitpensacolabeach.com/whats-happening-calendar/",
           "recurs": 1,
           "typical": "Tuesday nights, spring through fall",
-          "image": "assets/img/pensacola-beach.jpg"
+          "image": "pensacola-beach.jpg"
       },
       {
           "title": "Blue Wahoos Baseball Season",
@@ -397,7 +397,7 @@
       if (!t || !st) throw new Err("Title and a valid start date are required", 422);
       if (url.length > 500 || t.length > 200) throw new Err("Title (200) or website (500) is too long", 422);
       const img = s("image");
-      if (img && !(/^assets\/img\/[\w./-]+$/.test(img) && !img.includes("..")) && !/^https:\/\/\S+$/.test(img) && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(img))
+      if (img && !(/^[\w-]+\.(jpg|jpeg|png|webp)$/i.test(img)) && !/^https:\/\/\S+$/.test(img) && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(img))
         throw new Err("Photo must be an uploaded photo or an https:// link", 422);
       const v = { title: t, description: s("description").slice(0, 4000), location: s("location").slice(0, 300), starts_at: st, ends_at: en, url,
         recurs: ["1", "true", "on"].includes(s("recurs")) ? 1 : 0, typical: s("typical").slice(0, 200), image: img, status: s("status") === "published" ? "published" : "draft" };
@@ -479,7 +479,7 @@
       const m = phLoad(); m[slug] = url;
       try { localStorage.setItem(PH, JSON.stringify(m)); }
       catch (e) { delete m[slug]; throw new Err("This browser's storage is full. Remove other photos first.", 507); }
-      return { msg: "Photo saved", path: "assets/img/" + slug + ".jpg" };
+      return { msg: "Photo saved", path: slug + ".jpg" };
     }
     throw new Err("Unknown action", 404);
   }

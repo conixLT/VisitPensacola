@@ -34,37 +34,52 @@ It's a plain HTML, CSS and JavaScript site with **no build step and no server**,
 
 ## How it works
 
-GitHub Pages only serves static files, so there is no Python or database behind this site. Instead, `assets/store.js` acts as the backend and saves data in the visitor's own browser (`localStorage`). The pages call the same `api()` function as before, so the design and features are unchanged.
+GitHub Pages only serves static files, so there is no Python or database behind this site. Instead, `store.js` acts as the backend and saves data in the visitor's own browser (`localStorage`). The pages call the same `api()` function as before, so the design and features are unchanged.
 
 | Data | Saved in | Visible to |
 |---|---|---|
 | Accounts, hashed passwords, points, streaks | the visitor's browser | only that browser |
 | Favorites, itinerary, support tickets | the visitor's browser | only that browser |
 | Admin edits to events, uploaded photos, replies | the admin's browser | only that browser |
-| The shared event list | `SEED_EVENTS` in `assets/store.js` | everyone |
+| The shared event list | `SEED_EVENTS` in `store.js` | everyone |
 
 ---
 
 ## Project structure
 
+Everything lives in one flat folder, so it uploads to GitHub with a simple drag and drop (no sub-folders to get wrong).
+
 ```
-├── index.html                 Home
-├── things-to-do.html          Events + everyday things to do
-├── places-to-stay.html        Lodging
-├── food-and-drink.html        Food & Drink + Shopping
-├── plan-your-trip.html        My Trip (plan, saved, itinerary, rewards, help)
-├── login.html / signup.html   Accounts
-├── admin.html                 Admin panel
-├── privacy.html / terms.html  Legal pages
-├── events.html, explore.html, shopping.html, favorites.html,
-│   my-itinerary.html, rewards.html, support.html   (old links that redirect to the tabs above)
-└── assets/
-    ├── app.js                 Pages, listings, and the DATA list of places
-    ├── admin.js               Admin panel
-    ├── store.js               Browser backend + shared event list
-    ├── style.css              Styles
-    └── img/                   Photos (see PHOTO-NAMES.txt)
+index.html                  Home
+things-to-do.html           Events + everyday things to do
+places-to-stay.html         Lodging
+food-and-drink.html         Food & Drink + Shopping
+plan-your-trip.html         My Trip (plan, saved, itinerary, rewards, help)
+login.html, signup.html     Accounts
+admin.html                  Admin panel
+privacy.html, terms.html    Legal pages
+events.html, explore.html, shopping.html, favorites.html,
+my-itinerary.html, rewards.html, support.html     Old links that redirect to the tabs above
+
+app.js                      Pages, listings, event date logic, and the DATA list of places
+admin.js                    Admin panel
+store.js                    Browser backend + shared event list
+style.css                   Styles
+*.jpg                       Photos (see PHOTO-NAMES.txt)
+.nojekyll                   Tells GitHub Pages to serve the files as-is
 ```
+
+---
+
+## How events follow today's date
+
+Events are judged against the visitor's own date every time the page loads:
+
+- **Coming up:** events with a confirmed date that hasn't ended yet (including "Happening now"), plus yearly events expected in the next 90 days.
+- **Annual:** every yearly event, in calendar order. If this year's date has passed, the card shows the next expected month and is tagged **Dates to be confirmed**.
+- **Past:** events that already ended. One-time events stay as history. Yearly events appear only if they ended this year or in the last 120 days, so old placeholder dates are never shown as past events.
+
+To confirm a yearly event's new date, edit it in `SEED_EVENTS` (see below) with the real dates.
 
 ---
 
@@ -84,7 +99,7 @@ Don't open `index.html` by double-clicking it. Browsers can block logins on `fil
 
 ## Deploy to GitHub Pages
 
-1. Create a repository and upload all the files to the root, including the hidden `.nojekyll` file.
+1. Create a repository and upload **all** the files (select everything in the unzipped folder and drag it onto the *Upload files* page). Keep `.nojekyll` if your computer shows hidden files.
 2. Go to **Settings → Pages**.
 3. Under *Build and deployment*, choose **Deploy from a branch**, select **main** and **/ (root)**, then **Save**.
 4. Wait about a minute, then visit `https://YOUR-USERNAME.github.io/YOUR-REPO/`.
@@ -95,13 +110,13 @@ Don't open `index.html` by double-clicking it. Browsers can block logins on `fil
 
 | To change... | Edit... |
 |---|---|
-| Events everyone sees | The `SEED_EVENTS` list at the top of `assets/store.js`, then raise `SEED_VERSION` by 1 |
-| Restaurants, hotels, attractions, shops | The `DATA` list at the top of `assets/app.js` (`u:` is the website) |
-| Photos | Add `.jpg` files to `assets/img/` using the names in `assets/img/PHOTO-NAMES.txt` |
-| Colors and layout | `assets/style.css` |
+| Events everyone sees | The `SEED_EVENTS` list at the top of `store.js`, then raise `SEED_VERSION` by 1 |
+| Restaurants, hotels, attractions, shops | The `DATA` list at the top of `app.js` (`u:` is the website) |
+| Photos | Add `.jpg` files to the repo using the names in `PHOTO-NAMES.txt` |
+| Colors and layout | `style.css` (the "v4" block at the bottom controls the current look) |
 | Page text | Edit the `.html` files directly |
 
-**Admin access:** the built-in admin account is defined by `SEED_ADMIN` in `assets/store.js` (only a salted password hash is stored). Log in on `login.html`, then open `/admin.html`.
+**Admin access:** the built-in admin account is defined by `SEED_ADMIN` in `store.js` (only a salted password hash is stored). Log in on `login.html`, then open `/admin.html`.
 
 ---
 
@@ -117,12 +132,12 @@ Don't open `index.html` by double-clicking it. Browsers can block logins on `fil
 
 ## Roadmap ideas
 
-- Move accounts, tickets, and events to a hosted backend (such as Supabase or Firebase) for shared data across devices. Only the `api()` function in `assets/app.js` needs to change.
-- Compress the largest photos in `assets/img/` for faster loading.
+- Move accounts, tickets, and events to a hosted backend (such as Supabase or Firebase) for shared data across devices. Only the `api()` function in `app.js` needs to change.
+- Compress the largest photos for faster loading.
 - Add real business photos and verified links where the site still shows "Sample photo" or "Find website."
 
 ---
 
 ## License
 
-Add a license before sharing widely (for example MIT for the code). Photos in `assets/img/` may have their own usage terms. Only publish photos you own or are licensed to use.
+Add a license before sharing widely (for example MIT for the code). Photos in the repo may have their own usage terms. Only publish photos you own or are licensed to use.

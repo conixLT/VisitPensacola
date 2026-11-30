@@ -117,7 +117,7 @@ nav a.on {
   padding: 4rem 6vw;
   color: #fff;
   background:
-    linear-gradient(rgba(10, 34, 61, 0.25), rgba(10, 34, 61, 0.85)), url(img/hero.jpg), var(--hero);
+    linear-gradient(rgba(10, 34, 61, 0.25), rgba(10, 34, 61, 0.85)), url(hero.jpg), var(--hero);
   background-size: cover;
   position: relative;
 }
@@ -382,10 +382,10 @@ header .btn.sm { color: var(--deep); }
 .pagehead h1 { margin: 0 0 0.4rem; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; }
 .pagehead p { margin: 0; max-width: 60ch; font-size: 1.08rem; color: #e6f2fa; }
 .pagehead .note { margin-top: 0.7rem; font-size: 0.82rem; color: #bcd6e8; }
-.pagehead.things { background-image: linear-gradient(rgba(10, 34, 61, 0.35), rgba(10, 34, 61, 0.88)), url(img/pensacola-beach.jpg); }
-.pagehead.stay { background-image: linear-gradient(rgba(10, 34, 61, 0.35), rgba(10, 34, 61, 0.88)), url(img/sample-beachfront-hotel.jpg); }
-.pagehead.eat { background-image: linear-gradient(rgba(10, 34, 61, 0.35), rgba(10, 34, 61, 0.88)), url(img/seafood-dining.jpg); }
-.pagehead.trip { background-image: linear-gradient(rgba(10, 34, 61, 0.35), rgba(10, 34, 61, 0.88)), url(img/waterfront-activities.jpg); }
+.pagehead.things { background-image: linear-gradient(rgba(10, 34, 61, 0.35), rgba(10, 34, 61, 0.88)), url(pensacola-beach.jpg); }
+.pagehead.stay { background-image: linear-gradient(rgba(10, 34, 61, 0.35), rgba(10, 34, 61, 0.88)), url(sample-beachfront-hotel.jpg); }
+.pagehead.eat { background-image: linear-gradient(rgba(10, 34, 61, 0.35), rgba(10, 34, 61, 0.88)), url(seafood-dining.jpg); }
+.pagehead.trip { background-image: linear-gradient(rgba(10, 34, 61, 0.35), rgba(10, 34, 61, 0.88)), url(waterfront-activities.jpg); }
 .pagehead::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 28px; background: #fff; border-radius: 28px 28px 0 0; }
 main { padding-top: 1.2rem; }
 .seg { display: inline-flex; gap: 0.2rem; background: var(--gray); border-radius: 999px; padding: 0.3rem; margin: 0.4rem 0 1.1rem; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
@@ -417,3 +417,121 @@ main { padding-top: 1.2rem; }
 @media print { .tabbar, header { display: none; } .pagehead { display: none; } }
 #toast { opacity: 0; pointer-events: none; }
 #toast.show { opacity: 1; }
+
+/* =====================================================================
+   v4: refined, professional look
+   (loaded last so it overrides the earlier rules; delete this block to go back)
+   ===================================================================== */
+:root {
+  --ocean: #2f86ad;
+  --sky: #d6e9f3;
+  --gray: #f4f6f8;
+  --line: #dde5eb;
+  --muted: #52606d;
+  --ink: #18212c;
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+}
+body {
+  font: 16px/1.65 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, .stat { font-family: var(--serif); font-weight: 600; letter-spacing: -0.01em; }
+h2 { font-size: 1.65rem; margin: 2.6rem 0 0.8rem; color: var(--navy); }
+h3 { font-size: 1.12rem; line-height: 1.3; color: var(--navy); }
+.lead { color: var(--muted); max-width: 64ch; }
+
+/* Header and navigation */
+header { padding: 0.7rem 1.4rem; border-bottom: 1px solid #ffffff1a; }
+.logo { font: 700 0.95rem/1 "Inter", system-ui, sans-serif; letter-spacing: 0.16em; }
+.logo span { color: #8fd0ec; }
+nav#nav { gap: 1.6rem; }
+nav#nav a { padding: 0.5rem 0; border-radius: 0; font-weight: 500; font-size: 0.95rem; color: #d7e4ee; border-bottom: 2px solid transparent; }
+nav#nav a:hover { background: none; color: #fff; }
+nav#nav a.on { background: none; color: #fff; border-bottom-color: #8fd0ec; }
+#acct a { color: #d7e4ee; }
+#acct a:not(.btn):hover { color: #fff; }
+header .btn.sm { background: #fff; color: var(--deep); }
+
+/* Buttons */
+.btn { border-radius: 6px; background: var(--navy); color: #fff; font-weight: 600; padding: 0.7rem 1.3rem; transition: background 0.15s, border-color 0.15s; }
+.btn:hover { transform: none; background: var(--deep); }
+.btn.alt { background: #fff; color: var(--navy); border: 1px solid #b9c6d0; }
+.btn.alt:hover { background: var(--gray); border-color: var(--navy); }
+.btn.ghost { background: transparent; border: 1px solid #ffffffaa; color: #fff; }
+.btn.ghost:hover { background: #ffffff1f; }
+.card .btn.sm { border: 1px solid var(--navy); }
+
+/* Hero */
+.hero { min-height: 62vh; padding: 5rem 6vw 4.5rem; background-image: linear-gradient(rgba(10, 34, 61, 0.4), rgba(10, 34, 61, 0.82)), url(hero.jpg), var(--hero); }
+.hero h1 { font-size: clamp(2.3rem, 5.2vw, 3.7rem); line-height: 1.1; max-width: 18ch; font-weight: 600; }
+.hero p { color: #e3eef6; font-size: 1.1rem; max-width: 56ch; }
+.hero .btn { background: #fff; color: var(--deep); }
+.hero .btn:hover { background: #e7f1f7; }
+.hero .btn.alt, .hero .btn.ghost { background: transparent; color: #fff; border: 1px solid #ffffffaa; }
+.hero .btn.alt:hover, .hero .btn.ghost:hover { background: #ffffff1f; }
+.wave { display: none; }
+.pagehead { padding: 3.2rem 6vw 3rem; }
+.pagehead h1 { font-weight: 600; }
+.pagehead::after { display: none; }
+
+/* Cards */
+.card { border-radius: 8px; box-shadow: none; border: 1px solid var(--line); transition: border-color 0.15s; }
+.card:hover { transform: none; border-color: #9fb3c2; }
+.ph { height: auto; aspect-ratio: 16 / 10; background: linear-gradient(135deg, #e4edf3, #cddde8); }
+.ev .ph { height: auto; }
+.card div.b { padding: 1.05rem 1.1rem 1.15rem; gap: 0.45rem; }
+.card p { color: #34414e; font-size: 0.95rem; }
+.addr, .loc { color: var(--muted); font-size: 0.9rem; }
+.tag, .card .tag { border-radius: 4px; background: #eef2f5; color: var(--muted); font-weight: 600; font-size: 0.78rem; padding: 0.15rem 0.55rem; }
+.tag.now, .card .tag.now { background: #dff3e4; color: #0c5a22; }
+.tag.est, .card .tag.est { background: #fff3da; color: #6b4300; }
+.tag.pastt, .card .tag.pastt { background: #e9edf0; color: var(--muted); }
+.tag.yr, .card .tag.yr { background: transparent; border: 1px solid var(--line); }
+.card.past { opacity: 0.82; }
+.card .links .btn.alt { border: 1px solid #b9c6d0; }
+.card .links .save[aria-pressed="true"] { background: #e8f2f8; border-color: var(--ocean); color: var(--navy); }
+.ph .sp { border-radius: 4px; background: #0a223dd0; }
+
+/* Controls */
+.seg { border-radius: 8px; background: var(--gray); border: 1px solid var(--line); padding: 0.25rem; }
+.segb { border-radius: 6px; font-weight: 600; color: var(--muted); }
+.segb[aria-selected="true"] { background: var(--navy); color: #fff; box-shadow: none; }
+.chip { border-radius: 6px; border: 1px solid #b9c6d0; font-weight: 500; color: var(--ink); }
+.chip:hover { border-color: var(--navy); }
+.chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+input, select, textarea { border-radius: 6px; border: 1px solid #b9c6d0; }
+input:focus, select:focus, textarea:focus { border-color: var(--navy); }
+label { font-weight: 500; }
+.tab { font-weight: 600; }
+.tab[aria-selected="true"] { border-bottom-color: var(--navy); }
+.mh { font-size: 1.35rem; border-bottom: 1px solid var(--line); margin-top: 2.2rem; }
+
+/* Tiles, boxes, bands */
+.tile { border-radius: 8px; background: #fff; border: 1px solid var(--line); padding: 1.3rem 1.4rem; transition: border-color 0.15s; }
+.tile:hover { transform: none; box-shadow: none; border-color: var(--navy); }
+.tile b { font-family: var(--serif); font-weight: 600; font-size: 1.2rem; }
+.tile span { color: var(--muted); }
+.box { border-radius: 8px; border: 1px solid var(--line); background: var(--gray); }
+.band { border-radius: 8px; background: var(--deep); }
+.band .btn { background: #fff; color: var(--deep); }
+.band .btn:hover { background: #e7f1f7; }
+.callout { border-radius: 0 6px 6px 0; border-left-color: var(--navy); }
+.tk { border-radius: 8px; border: 1px solid var(--line); }
+.st { text-transform: none; letter-spacing: 0; font-size: 0.78rem; font-weight: 600; border-radius: 4px; }
+.msg { border-radius: 6px; }
+#toast { border-radius: 6px; }
+footer { background: var(--deep); }
+
+/* Mobile tab bar: line icons */
+.tabbar a svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; display: block; margin: 0 auto 0.15rem; }
+.tabbar a span { font-size: 0; line-height: 0; }
+.tabbar a { font-weight: 500; }
+.tabbar a.on { background: none; color: #fff; box-shadow: inset 0 2px 0 #8fd0ec; border-radius: 0; }
+
+/* v4 fixes */
+#acct a.btn, #acct a.btn:hover { color: var(--deep); }
+.tabbar a, .tabbar a:hover, .tabbar a.on { text-decoration: none; }
+.hero h1 { max-width: 22ch; }
+.ev .b > span:not([class]) { font-size: 0.9rem; color: var(--muted); }
+.card .b > b { font-size: 1rem; line-height: 1.35; }

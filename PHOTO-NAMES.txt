@@ -1,4 +1,4 @@
-PHOTO FILENAMES: save each photo as .jpg in assets/img/ with exactly this name.
+PHOTO FILENAMES: save each photo as .jpg in the main folder of the repo with exactly this name.
 Missing photos simply keep the placeholder.
 
 hero.jpg   <- big homepage background (wide, landscape, ~1920px)

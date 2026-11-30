@@ -1,18 +1,18 @@
 // The 5 visitor tabs. (Admins also get an "Admin" link in the top-right account area.)
 const NAV = [
-  ["index.html", "Home", "🏠"],
-  ["things-to-do.html", "Things to Do", "🌴"],
-  ["places-to-stay.html", "Places to Stay", "🏨"],
-  ["food-and-drink.html", "Eat & Shop", "🍤"],
-  ["plan-your-trip.html", "My Trip", "🧭"],
+  ["index.html", "Home", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z\"/></svg>"],
+  ["things-to-do.html", "Things to Do", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M15.5 8.5l-2 5-5 2 2-5z\"/></svg>"],
+  ["places-to-stay.html", "Places to Stay", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 19V6M3 15h18v4M21 15v-2a3 3 0 0 0-3-3h-7v5\"/><circle cx=\"7\" cy=\"12\" r=\"1.5\"/></svg>"],
+  ["food-and-drink.html", "Eat & Shop", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 3v7M4 3v4a3 3 0 0 0 6 0V3M7 10v11M17 21V3c-2.5 1.5-4 4.5-4 8h4\"/></svg>"],
+  ["plan-your-trip.html", "My Trip", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/></svg>"],
 ];
 // Short keys: p=page group, cat=category, n=name, d=description, u=official website,
 // u2=official info page (used when the business has no site of its own),
-// a=address (used for the Maps link), img=bundled fallback photo in assets/img/,
+// a=address (used for the Maps link), img=bundled fallback photo (a .jpg in the main folder),
 // sp=1 means the fallback photo is a generic sample (not that exact place),
 // o=1 outdoor / 0 indoor, f=featured.
 // p "explore" + "things" are shown together on the Things to Do tab (Everyday section).
-// A photo named assets/img/<slug-of-name>.jpg always wins (admin > Photos can upload it).
+// A photo named <slug-of-name>.jpg in the main folder always wins (admin > Photos can upload it).
 const DATA = [
   /* ---------------- Everyday: places to explore ---------------- */
   { p: "explore", cat: "Beaches", n: "Pensacola Beach", d: "Gulf-front shoreline on Santa Rosa Island.", u: "https://visitpensacolabeach.com", img: "pensacola-beach.jpg", o: 1, f: 1 },
@@ -87,7 +87,6 @@ const slug = (s) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
-const EMOJI = { explore: "🌴", things: "🎟️", stay: "🏨", food: "🍤", shop: "🛍️", event: "🎉" };
 // Friendly groups used for the filter chips.
 const GROUP = {
   Beaches: "Beach & Water", Beach: "Beach & Water", Water: "Beach & Water",
@@ -106,11 +105,11 @@ const mapsUrl = (x) =>
 const siteSearch = (x) =>
   "https://www.google.com/search?q=" + encodeURIComponent(x.n + " Pensacola official website");
 // Photo chain: uploaded/exact photo -> bundled fallback -> gradient + emoji.
-function photo(x, emoji) {
-  const fb = x.img ? "assets/img/" + x.img : "";
-  const first = (window.vpPhoto && vpPhoto(slug(x.n))) || "assets/img/" + slug(x.n) + ".jpg";
+function photo(x) {
+  const fb = x.img ? x.img : "";
+  const first = (window.vpPhoto && vpPhoto(slug(x.n))) || slug(x.n) + ".jpg";
   const sample = x.sp ? '<span class="sp">Sample photo</span>' : "";
-  return `<div class="ph"><span class="em" aria-hidden="true">${emoji}</span><img src="${esc(first)}" data-fb="${esc(fb)}" data-sp="${x.sp ? 1 : 0}" alt="${esc(x.n)}" loading="lazy" onerror="imgFb(this)">${sample}</div>`;
+  return `<div class="ph"><img src="${esc(first)}" data-fb="${esc(fb)}" data-sp="${x.sp ? 1 : 0}" alt="${esc(x.n)}" loading="lazy" onerror="imgFb(this)">${sample}</div>`;
 }
 function imgFb(i) {
   const fb = i.dataset.fb;
@@ -138,9 +137,9 @@ function toast(m) {
   t.className = "show";
   setTimeout(() => (t.className = ""), 3000);
 }
-// GitHub Pages version: no server. All requests are answered in the browser by assets/store.js.
+// GitHub Pages version: no server. All requests are answered in the browser by store.js.
 async function api(a, body) {
-  if (!window.vpApi) throw new Error("assets/store.js did not load. Check that it is uploaded next to app.js.");
+  if (!window.vpApi) throw new Error("store.js did not load. Make sure store.js is uploaded in the same folder as the .html pages.");
   return window.vpApi(a, body);
 }
 let USER = null,
@@ -153,7 +152,7 @@ async function init() {
     cur = location.pathname.split("/").pop() || "index.html";
   document.body.insertAdjacentHTML(
     "afterbegin",
-    `<a href="#main" class="skip">Skip to content</a><header><a class="logo" href="index.html">VISIT <span>PENSACOLA</span></a><nav id="nav" aria-label="Main">${NAV.map(([h, t, e]) => `<a href="${h}" class="${h == cur ? "on" : ""}"><span aria-hidden="true">${e}</span> ${t}</a>`).join("")}</nav><span id="acct"><a href="login.html">Log in</a><a class="btn sm" href="signup.html">Sign up</a></span></header>`,
+    `<a href="#main" class="skip">Skip to content</a><header><a class="logo" href="index.html">VISIT <span>PENSACOLA</span></a><nav id="nav" aria-label="Main">${NAV.map(([h, t, e]) => `<a href="${h}" class="${h == cur ? "on" : ""}">${t}</a>`).join("")}</nav><span id="acct"><a href="login.html">Log in</a><a class="btn sm" href="signup.html">Sign up</a></span></header>`,
   );
   document.body.insertAdjacentHTML(
     "beforeend",
@@ -168,7 +167,7 @@ async function init() {
   } catch (e) {}
   if (USER) {
     $("#acct").innerHTML =
-      `<a href="plan-your-trip.html#rewards">⭐ ${esc(USER.name)}</a><a href="#" id="out">Log out</a>${USER.role == "admin" ? '<a href="admin.html">Admin</a>' : ""}`;
+      `<a href="plan-your-trip.html#rewards">${esc(USER.name)}</a><a href="#" id="out">Log out</a>${USER.role == "admin" ? '<a href="admin.html">Admin</a>' : ""}`;
     $("#out").onclick = async (e) => {
       e.preventDefault();
       await api("logout", {});
@@ -181,22 +180,22 @@ async function init() {
   if (pg == "index") home();
   if (pg == "things-to-do")
     seg($("#hub"), [
-      ["events", "🎉 Events", (b) => events(b)],
-      ["everyday", "🌴 Everyday things to do", (b) => listing(b, ["explore", "things"], { setting: 1, ph: "beaches, museums, parks…" })],
+      ["events", "Events", (b) => events(b)],
+      ["everyday", "Everyday things to do", (b) => listing(b, ["explore", "things"], { setting: 1, ph: "beaches, museums, parks…" })],
     ], "events");
   if (pg == "places-to-stay") listing($("#hub"), ["stay"], { ph: "hotels, camping…" });
   if (pg == "food-and-drink")
     seg($("#hub"), [
-      ["food", "🍤 Food & Drink", (b) => listing(b, ["food"], { ph: "seafood, brunch…" })],
-      ["shopping", "🛍️ Shopping", (b) => listing(b, ["shop"], { ph: "galleries, markets…" })],
+      ["food", "Food & Drink", (b) => listing(b, ["food"], { ph: "seafood, brunch…" })],
+      ["shopping", "Shopping", (b) => listing(b, ["shop"], { ph: "galleries, markets…" })],
     ], "food");
   if (pg == "plan-your-trip")
     seg($("#hub"), [
-      ["plan", "🧭 Plan", planPane],
-      ["saved", "♥ Saved", favs],
-      ["itinerary", "🗓️ Itinerary", itin],
-      ["rewards", "⭐ Rewards", rewards],
-      ["help", "💬 Help", support],
+      ["plan", "Plan", planPane],
+      ["saved", "Saved", favs],
+      ["itinerary", "Itinerary", itin],
+      ["rewards", "Rewards", rewards],
+      ["help", "Help", support],
     ], "plan");
   document.querySelectorAll("form[data-a]").forEach(
     (f) =>
@@ -247,11 +246,11 @@ function seg(host, tabs, def) {
 function placeCard(x) {
   const saved = FAV.has(x.n);
   const site = safeUrl(x.u)
-    ? `<a class="btn sm" href="${esc(x.u)}" rel="noopener" target="_blank">🌐 Website</a>`
+    ? `<a class="btn sm" href="${esc(x.u)}" rel="noopener" target="_blank">Website</a>`
     : safeUrl(x.u2)
-      ? `<a class="btn sm" href="${esc(x.u2)}" rel="noopener" target="_blank">🌐 More info</a>`
-      : `<a class="btn sm" href="${esc(siteSearch(x))}" rel="noopener" target="_blank">🔎 Find website</a>`;
-  return `<article class="card">${photo(x, EMOJI[x.p] || "📍")}<div class="b"><span class="tag">${esc(x.cat)}</span><h3 style="margin:0">${esc(x.n)}</h3><p style="margin:0">${esc(x.d)}</p>${x.a ? `<small class="addr">📍 ${esc(x.a)}</small>` : ""}<span class="links" style="margin-top:auto">${site}<a class="btn alt" href="${esc(mapsUrl(x))}" rel="noopener" target="_blank">Map</a><button class="btn alt save" data-k="${esc(x.n)}" aria-pressed="${saved}">${saved ? "♥ Saved" : "♡ Save"}</button></span></div></article>`;
+      ? `<a class="btn sm" href="${esc(x.u2)}" rel="noopener" target="_blank">More info</a>`
+      : `<a class="btn sm" href="${esc(siteSearch(x))}" rel="noopener" target="_blank">Find website</a>`;
+  return `<article class="card">${photo(x)}<div class="b"><span class="tag">${esc(x.cat)}</span><h3 style="margin:0">${esc(x.n)}</h3><p style="margin:0">${esc(x.d)}</p>${x.a ? `<small class="addr">${esc(x.a)}</small>` : ""}<span class="links" style="margin-top:auto">${site}<a class="btn alt" href="${esc(mapsUrl(x))}" rel="noopener" target="_blank">Map</a><button class="btn alt save" data-k="${esc(x.n)}" aria-pressed="${saved}">${saved ? "Saved" : "Save"}</button></span></div></article>`;
 }
 function listing(box, ps, opt = {}) {
   const all = DATA.filter((x) => ps.includes(x.p)),
@@ -287,7 +286,7 @@ function listing(box, ps, opt = {}) {
       const had = FAV.has(k);
       await api(had ? "fav_del" : "fav", { key: k });
       had ? FAV.delete(k) : FAV.add(k);
-      b.textContent = had ? "♡ Save" : "♥ Saved";
+      b.textContent = had ? "Save" : "Saved";
       b.setAttribute("aria-pressed", !had);
       toast(had ? "Removed from favorites" : "Saved to favorites");
     } catch (x) {
@@ -305,7 +304,7 @@ const info = (u) => {
       ? "https://" + u
       : null;
   return l
-    ? `<a class="btn sm" href="${esc(l)}" rel="noopener" target="_blank">🌐 Event website</a>`
+    ? `<a class="btn sm" href="${esc(l)}" rel="noopener" target="_blank">Event website</a>`
     : `<span>${esc(u)}</span>`;
 };
 const MON = ["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -315,36 +314,68 @@ const endOf = (e) => {
   const b = pd(e.ends_at) || pd(e.starts_at);
   return new Date(b.getFullYear(), b.getMonth(), b.getDate(), 23, 59, 59);
 };
-function when(e) {
-  const a = pd(e.starts_at), b = pd(e.ends_at);
+// ---------------------------------------------------------------------------
+// Events are always judged against TODAY (the visitor's own clock).
+//  - One-time events: upcoming until their last day ends, then they move to Past.
+//  - Yearly events: if this year's date has passed, the card shows the NEXT
+//    expected date (same month and day next year) marked "Dates to be confirmed",
+//    so old placeholder dates never show up as "Past".
+// ---------------------------------------------------------------------------
+const endOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59);
+const addYears = (d, n) => { const x = new Date(d); x.setFullYear(d.getFullYear() + n); return x; };
+function when(a, b) {
   const day = (d) => d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
   let t = day(a) + (hasTime(a) ? " · " + a.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "");
   if (b && b.toDateString() != a.toDateString()) t = day(a) + " – " + day(b);
   return t;
 }
-function eventCard(e, mode) {
-  const a = pd(e.starts_at), now = new Date();
-  const state = endOf(e) < now ? "Past event" : a <= now ? "Happening now" : "Upcoming";
-  const thisYear = a.getFullYear() == now.getFullYear();
-  const img = e.image
-    ? `<div class="ph"><span class="em" aria-hidden="true">🎉</span><img src="${esc(e.image)}" alt="${esc(e.title)}" loading="lazy" onerror="this.remove()"></div>`
-    : `<div class="ph"><span class="em" aria-hidden="true">🎉</span></div>`;
-  const when2 =
-    mode == "yearly"
-      ? `<b>${esc(e.typical || MON[a.getMonth()])}</b>${thisYear ? `<span>${now.getFullYear()} dates: ${esc(when(e))}</span>` : `<span>${now.getFullYear()} dates not posted here yet. Check the website.</span>`}`
-      : `<b>${esc(when(e))}</b>`;
-  const map = e.location ? `<a class="btn alt" href="${esc("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(e.location))}" rel="noopener" target="_blank">Map</a>` : "";
-  return `<article class="card ev ${state == "Past event" ? "past" : ""}">${img}<div class="b"><span class="tags"><span class="tag ${state == "Happening now" ? "now" : ""}">${state}</span>${e.recurs ? '<span class="tag yr">Every year</span>' : ""}</span><h3 style="margin:0">${esc(e.title)}</h3>${when2}<span>📍 ${esc(e.location)}</span><p style="margin:0">${esc(e.description)}</p><span class="links" style="margin-top:auto">${info(e.url)}${map}</span></div></article>`;
+// The occurrence of event e that matters right now, as a copy with _s/_e (dates), _est, _state.
+function occurrence(e, now = new Date(), rollForward = true) {
+  let s = pd(e.starts_at), en = pd(e.ends_at) || s, est = false;
+  const listedYear = s.getFullYear();
+  if (rollForward && e.recurs) {
+    for (let i = 0; i < 60 && endOfDay(en) < now; i++) { s = addYears(s, 1); en = addYears(en, 1); }
+    est = s.getFullYear() != listedYear;
+  }
+  const state = est ? "Expected" : endOfDay(en) < now ? "Past event" : s <= now ? "Happening now" : "Upcoming";
+  return { ...e, _s: s, _e: en, _est: est, _state: state };
 }
-async function loadEvents() {
-  const r = (await api("events")).events,
-    n = new Date();
-  return {
-    all: r,
-    up: r.filter((e) => endOf(e) >= n).sort((a, b) => pd(a.starts_at) - pd(b.starts_at)),
-    past: r.filter((e) => endOf(e) < n).sort((a, b) => pd(b.starts_at) - pd(a.starts_at)),
-    yearly: r.filter((e) => e.recurs).sort((x, y) => pd(x.starts_at).getMonth() - pd(y.starts_at).getMonth() || pd(x.starts_at).getDate() - pd(y.starts_at).getDate()),
-  };
+function eventCard(e, mode) {
+  const past = e._state == "Past event";
+  const img = e.image
+    ? `<div class="ph"><img src="${esc(e.image)}" alt="${esc(e.title)}" loading="lazy" onerror="this.remove()"></div>`
+    : `<div class="ph"></div>`;
+  const label = { "Expected": "Dates to be confirmed" }[e._state] || e._state;
+  const cls = e._state == "Happening now" ? "now" : e._state == "Expected" ? "est" : past ? "pastt" : "";
+  const typ = e.typical ? `Typically: ${esc(e.typical)}.` : "";
+  const when2 = e._est
+    ? `<b>Expected ${esc(MON[e._s.getMonth()])} ${e._s.getFullYear()}</b><span>${typ} ${e._s.getFullYear()} dates have not been announced here yet. Check the event website.</span>`
+    : `<b>${esc(when(e._s, e._e))}</b>${mode == "yearly" && e.typical ? `<span>${typ}</span>` : ""}`;
+  const map = e.location ? `<a class="btn alt" href="${esc("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(e.location))}" rel="noopener" target="_blank">Map</a>` : "";
+  return `<article class="card ev ${past ? "past" : ""}">${img}<div class="b"><span class="tags"><span class="tag ${cls}">${label}</span>${e.recurs ? '<span class="tag yr">Annual</span>' : ""}</span><h3 style="margin:0">${esc(e.title)}</h3>${when2}<span class="loc">${esc(e.location)}</span><p style="margin:0">${esc(e.description)}</p><span class="links" style="margin-top:auto">${info(e.url)}${map}</span></div></article>`;
+}
+async function loadEvents(now = new Date()) {
+  const r = (await api("events")).events;
+  const DAY = 86400000;
+  // Coming up: every event with a confirmed current/future date, plus yearly events
+  // expected within the next 90 days. (All yearly events are listed under "Annual".)
+  const up = r
+    .map((e) => occurrence(e, now))
+    .filter((o) => o._state != "Past event" && (!o._est || o._s - now <= 90 * DAY))
+    .sort((a, b) => a._s - b._s);
+  // Past: events whose real listed date has passed. One-time events stay here as history.
+  // Yearly events show only if they ended this calendar year or in the last 120 days,
+  // so old placeholder dates are never shown as "Past".
+  const past = r
+    .map((e) => occurrence(e, now, false))
+    .filter((o) => o._state == "Past event" && (!o.recurs || o._e.getFullYear() == now.getFullYear() || now - o._e <= 120 * DAY))
+    .sort((a, b) => b._s - a._s);
+  // Annual: one card per yearly event, in calendar order (January to December).
+  const yearly = r
+    .filter((e) => e.recurs)
+    .map((e) => occurrence(e, now))
+    .sort((x, y) => x._s.getMonth() - y._s.getMonth() || x._s.getDate() - y._s.getDate());
+  return { all: r, up, past, yearly };
 }
 async function events(box) {
   box.innerHTML = '<p class="count">Loading events…</p>';
@@ -357,7 +388,7 @@ async function events(box) {
   }
   const tabs = [
     ["up", "Coming up", E.up, "date"],
-    ["yearly", "Every year", E.yearly, "yearly"],
+    ["yearly", "Annual", E.yearly, "yearly"],
     ["past", "Past", E.past, "date"],
   ];
   let cur = E.up.length ? "up" : "yearly";
@@ -367,10 +398,10 @@ async function events(box) {
     let html;
     if (mode == "yearly") {
       const by = {};
-      L.forEach((e) => (by[pd(e.starts_at).getMonth()] ||= []).push(e));
+      L.forEach((e) => (by[e._s.getMonth()] ||= []).push(e));
       html = Object.keys(by).map((m) => `<h2 class="mh">${MON[m]}</h2><div class="grid">${by[m].map((e) => eventCard(e, "yearly")).join("")}</div>`).join("");
     } else html = `<div class="grid">${L.map((e) => eventCard(e, "date")).join("")}</div>`;
-    box.querySelector(".evl").innerHTML = L.length ? html : "<p>Nothing posted here yet. Try <b>Every year</b> for annual favorites.</p>";
+    box.querySelector(".evl").innerHTML = L.length ? html : "<p>Nothing posted here yet. Try <b>Annual</b> for yearly favorites.</p>";
     box.querySelectorAll("[data-t]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.t == cur));
   };
   box.onclick = (e) => {
@@ -390,12 +421,13 @@ async function home() {
       const a = DATA.filter((x) => ["explore", "things", "food"].includes(x.p)),
         x = a[Math.floor(Math.random() * a.length)];
       const url = safeUrl(x.u) || safeUrl(x.u2) || mapsUrl(x);
-      $("#sr").innerHTML = `${EMOJI[x.p]} <b>${esc(x.n)}</b> · <a href="${esc(url)}" target="_blank" rel="noopener">Check it out</a>`;
+      $("#sr").innerHTML = `<b>${esc(x.n)}</b> · <a href="${esc(url)}" target="_blank" rel="noopener">Check it out</a>`;
     };
   const S = $("#soon");
   if (S)
     try {
-      const up = (await loadEvents()).up.slice(0, 3);
+      const L = (await loadEvents()).up,
+        up = [...L.filter((e) => !e._est), ...L.filter((e) => e._est)].slice(0, 3);
       S.innerHTML = up.length
         ? `<div class="grid">${up.map((e) => eventCard(e, "date")).join("")}</div><p><a class="btn" href="things-to-do.html#events">See all events</a></p>`
         : '<p><a class="btn" href="things-to-do.html#events">Browse events</a></p>';
@@ -405,7 +437,7 @@ async function home() {
 }
 
 function planPane(box) {
-  box.innerHTML = `<div class="two2"><form class="box" id="pf"><h3 style="margin-top:0">Find a place to stay</h3><p style="margin-top:0">Pick your dates and style, then browse matching stays on their official sites. This site does not check live availability or take bookings.</p><label for="a">Arrival</label><input id="a" type="date"><label for="d">Departure</label><input id="d" type="date"><label for="g">Guests</label><input id="g" type="number" min="1" value="2"><label for="t">Preferred stay type</label><input id="t" placeholder="Beachfront, downtown, camping…"><p><button class="btn">Find stays</button></p></form><div><h3 style="margin-top:0">Quick start</h3><div class="tiles one"><a class="tile" href="things-to-do.html#events"><b>🎉 Events</b><span>What's happening and yearly traditions</span></a><a class="tile" href="things-to-do.html#everyday"><b>🌴 Everyday things to do</b><span>Beaches, history, parks, music</span></a><a class="tile" href="food-and-drink.html"><b>🍤 Eat &amp; Shop</b><span>Seafood, brunch, galleries, markets</span></a></div></div></div>`;
+  box.innerHTML = `<div class="two2"><form class="box" id="pf"><h3 style="margin-top:0">Find a place to stay</h3><p style="margin-top:0">Pick your dates and style, then browse matching stays on their official sites. This site does not check live availability or take bookings.</p><label for="a">Arrival</label><input id="a" type="date"><label for="d">Departure</label><input id="d" type="date"><label for="g">Guests</label><input id="g" type="number" min="1" value="2"><label for="t">Preferred stay type</label><input id="t" placeholder="Beachfront, downtown, camping…"><p><button class="btn">Find stays</button></p></form><div><h3 style="margin-top:0">Quick start</h3><div class="tiles one"><a class="tile" href="things-to-do.html#events"><b>Events</b><span>What's happening and yearly traditions</span></a><a class="tile" href="things-to-do.html#everyday"><b>Everyday things to do</b><span>Beaches, history, parks, music</span></a><a class="tile" href="food-and-drink.html"><b>Eat &amp; Shop</b><span>Seafood, brunch, galleries, markets</span></a></div></div></div>`;
   box.querySelector("#pf").onsubmit = (e) => {
     e.preventDefault();
     location = "places-to-stay.html?q=" + encodeURIComponent(box.querySelector("#t").value);
@@ -477,12 +509,12 @@ async function favs(F) {
           .map((k) => {
             const x = DATA.find((d) => d.n == k);
             const links = x
-              ? `<a class="btn sm" href="${esc(safeUrl(x.u) || safeUrl(x.u2) || siteSearch(x))}" rel="noopener" target="_blank">🌐 ${safeUrl(x.u) ? "Website" : safeUrl(x.u2) ? "More info" : "Find website"}</a><a class="btn alt" href="${esc(mapsUrl(x))}" rel="noopener" target="_blank">Map</a>`
+              ? `<a class="btn sm" href="${esc(safeUrl(x.u) || safeUrl(x.u2) || siteSearch(x))}" rel="noopener" target="_blank">${safeUrl(x.u) ? "Website" : safeUrl(x.u2) ? "More info" : "Find website"}</a><a class="btn alt" href="${esc(mapsUrl(x))}" rel="noopener" target="_blank">Map</a>`
               : "";
-            return `<div class="card"><div class="b">${x ? `<span class="tag">${esc(x.cat)}</span>` : ""}<h3 style="margin:0">${esc(k)}</h3>${x?.a ? `<small class="addr">📍 ${esc(x.a)}</small>` : ""}<span class="links" style="margin-top:auto">${links}<button class="btn alt" data-k="${esc(k)}">Remove</button></span></div></div>`;
+            return `<div class="card"><div class="b">${x ? `<span class="tag">${esc(x.cat)}</span>` : ""}<h3 style="margin:0">${esc(k)}</h3>${x?.a ? `<small class="addr">${esc(x.a)}</small>` : ""}<span class="links" style="margin-top:auto">${links}<button class="btn alt" data-k="${esc(k)}">Remove</button></span></div></div>`;
           })
           .join("")}</div>`
-      : '<p>No saved places yet. Tap ♡ Save on anything in <a href="things-to-do.html#everyday">Things to Do</a>, <a href="places-to-stay.html">Places to Stay</a> or <a href="food-and-drink.html">Eat &amp; Shop</a>.</p>';
+      : '<p>No saved places yet. Tap Save on anything in <a href="things-to-do.html#everyday">Things to Do</a>, <a href="places-to-stay.html">Places to Stay</a> or <a href="food-and-drink.html">Eat &amp; Shop</a>.</p>';
   };
   draw();
   F.onclick = async (e) => {
