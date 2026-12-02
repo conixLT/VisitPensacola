@@ -1,3 +1,4 @@
+/* VP_VERSION=8 */
 /* =====================================================================
    Visit Pensacola - BROWSER BACKEND (for GitHub Pages / any static host)
 

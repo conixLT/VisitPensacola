@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Site check · Visit Pensacola</title>
+<style>
+ body{font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;color:#18212c}
+ h1{font-size:1.6rem;margin:0 0 .3rem} .sub{color:#52606d;margin:0 0 1.2rem}
+ #sum{padding:.9rem 1.1rem;border-radius:8px;font-weight:600;margin:1rem 0} .good{background:#dff3e4;color:#0c5a22} .bad{background:#fde3e3;color:#7a1f1f} .wait{background:#eef2f5}
+ table{border-collapse:collapse;width:100%;font-size:.93rem} th,td{text-align:left;padding:.4rem .6rem;border-bottom:1px solid #dde5eb} th{background:#f4f6f8}
+ .ok{color:#0c5a22} .no{color:#7a1f1f;font-weight:700} code{background:#f4f6f8;padding:.05rem .35rem;border-radius:4px}
+</style></head><body>
+<h1>Site check</h1>
+<p class="sub">This page checks that every file on your site was uploaded and is the current version (v8). <a href="index.html">Back to the site</a></p>
+<div id="sum" class="wait">Checking files…</div>
+<div id="fix"></div>
+<table><thead><tr><th>File</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table>
+<script>
+const WANT = "8";
+const PAGES = ["index.html", "about-pensacola.html", "things-to-do.html", "places-to-stay.html", "food-and-drink.html", "plan-your-trip.html", "login.html", "signup.html", "privacy.html", "terms.html", "admin.html"];
+const REDIRECTS = ["events.html", "explore.html", "shopping.html", "favorites.html", "my-itinerary.html", "rewards.html", "support.html"];
+const CODE = ["app.js", "store.js", "admin.js", "style.css"];
+const IMGS = ["aviation-museum-visit.jpg", "beach-day-on-santa-rosa-island.jpg", "fish-house-atlas.jpg", "fort-pickens.jpg", "fort-tour.jpg", "gulf-islands-national-seashore.jpg", "hero.jpg", "historic-downtown-pensacola.jpg", "historic-downtown.jpg", "kayak-or-paddleboard-sample.jpg", "national-naval-aviation-museum.jpg", "pensacola-beach.jpg", "sample-art-gallery.jpg", "sample-beachfront-hotel.jpg", "sample-campground.jpg", "sample-coffee-shop.jpg", "sample-downtown-boutique.jpg", "sample-downtown-hotel.jpg", "sample-gulf-seafood-restaurant.jpg", "sample-souvenir-shop.jpg", "sample-waterfront-dining.jpg", "seafood-dining.jpg", "shopping-markets.jpg", "waterfront-activities.jpg"];
+const rows = document.getElementById("rows"); const problems = [];
+function add(name, status, good) {
+  const tr = document.createElement("tr");
+  tr.innerHTML = "<td><code></code></td><td class=\""+(good?"ok":"no")+"\"></td>";
+  tr.children[0].firstChild.textContent = name; tr.children[1].textContent = status;
+  (good ? rows.append(tr) : rows.prepend(tr));
+  if (!good) problems.push(name + " (" + status + ")");
+}
+async function get(name) {
+  try { const r = await fetch(name + "?t=" + Date.now(), { cache: "no-store" }); return r.ok ? r : null; } catch (e) { return null; }
+}
+async function run() {
+  for (const n of PAGES) {
+    const r = await get(n); if (!r) { add(n, "MISSING", false); continue; }
+    const t = await r.text();
+    t.includes("app.js?v=" + WANT) ? add(n, "OK", true) : add(n, "OLD VERSION: upload the new copy", false);
+  }
+  for (const n of CODE) {
+    const r = await get(n); if (!r) { add(n, "MISSING", false); continue; }
+    const m = /VP_VERSION=(\d+)/.exec(await r.text());
+    m && m[1] === WANT ? add(n, "OK", true) : add(n, "OLD VERSION: upload the new copy", false);
+  }
+  for (const n of REDIRECTS.concat(IMGS, ["PHOTO-NAMES.txt"])) {
+    const r = await get(n); r ? add(n, "OK", true) : add(n, "MISSING", false);
+  }
+  const s = document.getElementById("sum");
+  if (!problems.length) {
+    s.className = "good"; s.textContent = "All " + rows.children.length + " files are present and current. If something still looks wrong, do a hard refresh (Ctrl+Shift+R, or Cmd+Shift+R on Mac).";
+  } else {
+    s.className = "bad"; s.textContent = problems.length + " file" + (problems.length > 1 ? "s need" : " needs") + " attention (listed first below).";
+    document.getElementById("fix").innerHTML = "<p><b>How to fix:</b> unzip the latest <code>visit-pensacola-github.zip</code>, select everything inside the folder, and drag it onto your repo's <b>Add file &rarr; Upload files</b> page. Commit, wait a minute, then hard refresh.</p>";
+  }
+}
+run();
+</script></body></html>

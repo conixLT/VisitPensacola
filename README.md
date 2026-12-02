@@ -16,6 +16,7 @@ It's a plain HTML, CSS and JavaScript site with **no build step and no server**,
 - **5 simple tabs:** Home, Things to Do, Places to Stay, Eat & Shop, My Trip
 - **Events:** Coming up, Every year, and Past views, with websites and photos
 - **Everyday things to do:** beaches, parks, history, music and nightlife
+- **About Pensacola** (its own tab): an overview and quick facts, a timeline from the first Native peoples to today, culture and heritage (Mardi Gras, Fiesta, Black history, naval aviation), and visitor basics with trip ideas that link to real places
 - **Search and filter** across food, shopping and lodging
 - **My Trip** (log in to use):
   - ♥ **Saved** places
@@ -52,12 +53,14 @@ Everything lives in one flat folder, so it uploads to GitHub with a simple drag 
 ```
 index.html                  Home
 things-to-do.html           Events + everyday things to do
+about-pensacola.html        About Pensacola: overview, history, culture, visit basics
 places-to-stay.html         Lodging
 food-and-drink.html         Food & Drink + Shopping
 plan-your-trip.html         My Trip (plan, saved, itinerary, rewards, help)
 login.html, signup.html     Accounts
 admin.html                  Admin panel
 privacy.html, terms.html    Legal pages
+check.html                  Site check: shows which files are missing or out of date
 events.html, explore.html, shopping.html, favorites.html,
 my-itinerary.html, rewards.html, support.html     Old links that redirect to the tabs above
 
@@ -112,11 +115,20 @@ Don't open `index.html` by double-clicking it. Browsers can block logins on `fil
 |---|---|
 | Events everyone sees | The `SEED_EVENTS` list at the top of `store.js`, then raise `SEED_VERSION` by 1 |
 | Restaurants, hotels, attractions, shops | The `DATA` list at the top of `app.js` (`u:` is the website) |
+| About page text | `HIST_FACTS`, `HIST_TIMELINE`, `HIST_TRIPS`, and the `aboutOverview`, `aboutCulture` and `aboutVisit` functions near the bottom of `app.js` |
 | Photos | Add `.jpg` files to the repo using the names in `PHOTO-NAMES.txt` |
 | Colors and layout | `style.css` (the "v4" block at the bottom controls the current look) |
 | Page text | Edit the `.html` files directly |
 
 **Admin access:** the built-in admin account is defined by `SEED_ADMIN` in `store.js` (only a salted password hash is stored). Log in on `login.html`, then open `/admin.html`.
+
+---
+
+## Troubleshooting
+
+If a page looks broken, open `your-site-address/check.html`. It lists every file and flags any that are **missing** or **out of date**, which is the usual cause (for example, only some files got uploaded). Re-upload the flagged files, wait a minute, and hard refresh (Ctrl+Shift+R).
+
+The pages load `style.css`, `store.js`, `app.js` and `admin.js` with a version tag (`?v=8`) so browsers never mix old and new copies. If you change those files later, you can raise the number (for example to `?v=8`) in the `.html` files and in `check.html`.
 
 ---
 

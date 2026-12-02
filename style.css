@@ -1,3 +1,4 @@
+/* VP_VERSION=8 */
 :root {
   --sky: #bfe8f7;
   --ocean: #58b7dd;
@@ -535,3 +536,47 @@ footer { background: var(--deep); }
 .hero h1 { max-width: 22ch; }
 .ev .b > span:not([class]) { font-size: 0.9rem; color: var(--muted); }
 .card .b > b { font-size: 1rem; line-height: 1.35; }
+
+/* v4: history and facts */
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.8rem 2.2rem; margin: 1rem 0 0.5rem; }
+.fact { border-top: 2px solid var(--navy); padding-top: 0.8rem; }
+.fact h3 { margin: 0 0 0.35rem; font-size: 1.15rem; }
+.fact p { margin: 0; color: #34414e; font-size: 0.97rem; }
+@media (max-width: 900px) { .facts { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) { .facts { grid-template-columns: 1fr; } }
+.tl { list-style: none; margin: 1.2rem 0; padding: 0; border-left: 2px solid var(--line); }
+.tl li { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem; padding: 0 0 1.6rem 1.3rem; position: relative; }
+.tl li::before { content: ""; position: absolute; left: -7px; top: 0.5rem; width: 12px; height: 12px; border-radius: 50%; background: var(--navy); border: 2px solid #fff; }
+.tl .yr { font-family: var(--serif); font-weight: 600; color: var(--navy); font-size: 1.15rem; line-height: 1.5; }
+.tl h3 { margin: 0 0 0.2rem; font-size: 1.05rem; }
+.tl p { margin: 0; color: #34414e; max-width: 68ch; }
+@media (max-width: 600px) { .tl li { grid-template-columns: 1fr; gap: 0.1rem; } }
+.trip { margin: 2.4rem 0 0; }
+.trip h3 { font-size: 1.35rem; margin: 0 0 0.3rem; }
+.trip > p { max-width: 70ch; color: var(--muted); margin: 0 0 0.9rem; }
+.trip > p.tip { background: var(--gray); border-left: 3px solid var(--navy); border-radius: 0 6px 6px 0; padding: 0.6rem 0.9rem; color: #34414e; font-size: 0.93rem; }
+
+/* v4: tab strips wrap instead of scrolling sideways, so every tab is always visible on a phone */
+.seg { display: inline-flex; flex-wrap: wrap; overflow: visible; max-width: 100%; }
+.segb { flex: 1 1 auto; text-align: center; white-space: normal; }
+@media (max-width: 600px) { .seg { display: flex; } .segb { padding: 0.55rem 0.8rem; } }
+.box input:not([type="checkbox"]):not([type="radio"]), .box select, .box textarea { width: 100%; max-width: 100%; }
+
+/* v4: About Pensacola page */
+.pagehead.about { background-image: linear-gradient(rgba(10, 34, 61, 0.4), rgba(10, 34, 61, 0.88)), url(historic-downtown-pensacola.jpg); background-position: center 40%; }
+.kv { margin: 1rem 0 0.5rem; border-top: 1px solid var(--line); }
+.kv > div { display: grid; grid-template-columns: 13rem 1fr; gap: 1.2rem; padding: 0.8rem 0; border-bottom: 1px solid var(--line); }
+.kv dt { font-weight: 600; color: var(--navy); }
+.kv dd { margin: 0; color: #34414e; max-width: 70ch; }
+@media (max-width: 600px) { .kv > div { grid-template-columns: 1fr; gap: 0.15rem; } }
+.shape { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.6rem 2.4rem; margin: 1.2rem 0; }
+.blk h3 { margin: 0 0 0.3rem; font-size: 1.15rem; }
+.blk p { margin: 0; color: #34414e; }
+@media (max-width: 800px) { .shape { grid-template-columns: 1fr; } }
+
+/* six main tabs: keep the header and phone tab bar comfortable */
+@media (max-width: 1180px) { nav#nav { gap: 1.05rem; } nav#nav a { font-size: 0.9rem; } }
+@media (max-width: 900px) {
+  .tabbar { grid-template-columns: repeat(6, 1fr); }
+  .tabbar a { font-size: 0.62rem; padding: 0.3rem 0; letter-spacing: -0.01em; white-space: nowrap; }
+}

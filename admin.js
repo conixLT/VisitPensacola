@@ -1,3 +1,4 @@
+/* VP_VERSION=8 */
 // Admin menu: Tickets, Accounts, Events, Photos. Loaded after app.js.
 READY.then(async () => {
   const msg = $("#msg");

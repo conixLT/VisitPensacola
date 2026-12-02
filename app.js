@@ -1,9 +1,27 @@
+/* VP_VERSION=8 */
+// If anything on a page fails, say so on screen instead of leaving a blank page.
+(function () {
+  let shown = false;
+  const show = (m) => {
+    if (shown || !document.body) return;
+    shown = true;
+    const d = document.createElement("div");
+    d.setAttribute("role", "alert");
+    d.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99;background:#7a1f1f;color:#fff;padding:.7rem 1rem;font:14px/1.4 system-ui,sans-serif";
+    d.innerHTML = "This page hit a problem (" + String(m).replace(/[<>&]/g, "") + "). Try a hard refresh (Ctrl+Shift+R). If it keeps happening, open <a href=\"check.html\" style=\"color:#fff\">check.html</a> to see which site files are missing or out of date.";
+    document.body.append(d);
+  };
+  window.vpFail = show;
+  addEventListener("error", (e) => show(e.message || "script error"));
+  addEventListener("unhandledrejection", (e) => show((e.reason && e.reason.message) || e.reason));
+})();
 // The 5 visitor tabs. (Admins also get an "Admin" link in the top-right account area.)
 const NAV = [
   ["index.html", "Home", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z\"/></svg>"],
   ["things-to-do.html", "Things to Do", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M15.5 8.5l-2 5-5 2 2-5z\"/></svg>"],
   ["places-to-stay.html", "Places to Stay", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 19V6M3 15h18v4M21 15v-2a3 3 0 0 0-3-3h-7v5\"/><circle cx=\"7\" cy=\"12\" r=\"1.5\"/></svg>"],
   ["food-and-drink.html", "Eat & Shop", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 3v7M4 3v4a3 3 0 0 0 6 0V3M7 10v11M17 21V3c-2.5 1.5-4 4.5-4 8h4\"/></svg>"],
+  ["about-pensacola.html", "About Pensacola", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v5M12 7.8h.01\"/></svg>"],
   ["plan-your-trip.html", "My Trip", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/></svg>"],
 ];
 // Short keys: p=page group, cat=category, n=name, d=description, u=official website,
@@ -139,7 +157,10 @@ function toast(m) {
 }
 // GitHub Pages version: no server. All requests are answered in the browser by store.js.
 async function api(a, body) {
-  if (!window.vpApi) throw new Error("store.js did not load. Make sure store.js is uploaded in the same folder as the .html pages.");
+  if (!window.vpApi) {
+    if (window.vpFail) vpFail("store.js did not load");
+    throw new Error("store.js did not load. Make sure store.js is uploaded in the same folder as the .html pages.");
+  }
   return window.vpApi(a, body);
 }
 let USER = null,
@@ -160,7 +181,7 @@ async function init() {
       .map(([h, t]) => `<a href="${h}">${t}</a>`)
       .join(
         " · ",
-      )}</div><div><b>Legal</b><br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Accessibility: keyboard navigable, reduced-motion aware.</div><div>Business info and availability must be verified with each business.</div></div></footer><nav class="tabbar" aria-label="Main (mobile)">${NAV.map(([h, t, e]) => `<a href="${h}" class="${h == cur ? "on" : ""}"><span aria-hidden="true">${e}</span>${t.replace("Places to Stay", "Stay").replace("Things to Do", "Do")}</a>`).join("")}</nav><div id="toast" role="status"></div>`,
+      )}</div><div><b>Legal</b><br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Accessibility: keyboard navigable, reduced-motion aware.</div><div>Business info and availability must be verified with each business.</div></div></footer><nav class="tabbar" aria-label="Main (mobile)">${NAV.map(([h, t, e]) => `<a href="${h}" class="${h == cur ? "on" : ""}"><span aria-hidden="true">${e}</span>${t.replace("Places to Stay", "Stay").replace("Things to Do", "Do").replace("About Pensacola", "About")}</a>`).join("")}</nav><div id="toast" role="status"></div>`,
   );
   try {
     USER = (await api("me")).user;
@@ -178,6 +199,14 @@ async function init() {
     } catch (e) {}
   }
   if (pg == "index") home();
+  if (pg == "things-to-do" && location.hash == "#history") location.replace("about-pensacola.html#history");
+  if (pg == "about")
+    seg($("#hub"), [
+      ["overview", "Overview", aboutOverview],
+      ["history", "History", aboutHistory],
+      ["culture", "Culture & heritage", aboutCulture],
+      ["visit", "Plan your visit", aboutVisit],
+    ], "overview");
   if (pg == "things-to-do")
     seg($("#hub"), [
       ["events", "Events", (b) => events(b)],
@@ -398,7 +427,7 @@ async function events(box) {
     let html;
     if (mode == "yearly") {
       const by = {};
-      L.forEach((e) => (by[e._s.getMonth()] ||= []).push(e));
+      L.forEach((e) => (by[e._s.getMonth()] = by[e._s.getMonth()] || []).push(e));
       html = Object.keys(by).map((m) => `<h2 class="mh">${MON[m]}</h2><div class="grid">${by[m].map((e) => eventCard(e, "yearly")).join("")}</div>`).join("");
     } else html = `<div class="grid">${L.map((e) => eventCard(e, "date")).join("")}</div>`;
     box.querySelector(".evl").innerHTML = L.length ? html : "<p>Nothing posted here yet. Try <b>Annual</b> for yearly favorites.</p>";
@@ -423,6 +452,8 @@ async function home() {
       const url = safeUrl(x.u) || safeUrl(x.u2) || mapsUrl(x);
       $("#sr").innerHTML = `<b>${esc(x.n)}</b> · <a href="${esc(url)}" target="_blank" rel="noopener">Check it out</a>`;
     };
+  const W = $("#why");
+  if (W) W.innerHTML = HIST_FACTS.slice(0, 3).map(factHtml).join("");
   const S = $("#soon");
   if (S)
     try {
@@ -578,4 +609,156 @@ async function itin(I) {
     }
   };
 }
+// ---------------------------------------------------------------------------
+// History and facts. Every item below was checked against published sources
+// (University of West Florida, National Park Service, U.S. Coast Guard, National
+// Naval Aviation Museum, Visit Pensacola and others). Edit freely.
+// ---------------------------------------------------------------------------
+const HIST_FACTS = [
+  ["Settled in 1559", "Spanish explorer Tristán de Luna landed in Pensacola Bay with about 1,500 people. It was the first multi-year European settlement in what is now the continental U.S., six years before St. Augustine and 48 years before Jamestown."],
+  ["The City of Five Flags", "Spain, France, Britain, the Confederacy and the United States have each governed Pensacola. Historic Pensacola Village and downtown still show all four centuries of it."],
+  ["Cradle of Naval Aviation", "The first U.S. Naval Air Station was established here in 1914. Today NAS Pensacola is the home base of the Blue Angels flight demonstration squadron."],
+  ["Sugar-white sand", "The sand is nearly pure quartz, carried down from the Appalachian Mountains by rivers over thousands of years. In dry areas it squeaks when you walk on it."],
+  ["A free aviation museum", "The National Naval Aviation Museum has free admission and free parking, with more than 150 restored aircraft and the chance to watch the Blue Angels practice."],
+  ["A Union fort in the South", "Fort Pickens, on Santa Rosa Island, was one of only four Southern forts that stayed in Union hands for the whole Civil War. It is now part of Gulf Islands National Seashore."],
+  ["Geronimo was held here", "The Apache leader Geronimo and other warriors were imprisoned at Fort Pickens beginning in October 1886. Crowds of tourists came to see them."],
+  ["Climb a lighthouse", "The Pensacola Lighthouse was first lit on January 1, 1859. It is 177 steps to the top, with views of the Gulf and three historic forts."],
+  ["Mardi Gras since 1874", "Pensacola has held its own Mardi Gras since 1874. After a pause of about 50 years it came back in 1977 and now has more than 90 krewes."],
+];
+const HIST_TIMELINE = [
+  ["Early Pensacola (before 1821)", [
+    ["Before 1559", "Native peoples", "Native American peoples lived around Pensacola Bay for thousands of years. The Pensacola people, who spoke a Muskogean language, gave the bay and the city their name."],
+    ["1559", "Spanish settlement", "Tristán de Luna arrives on August 15 with about 1,500 people. A hurricane strikes in September and wrecks much of the fleet. The colony is abandoned by 1561."],
+    ["1698", "Spain returns", "Spanish forces settle on Pensacola Bay again and build Fort San Carlos de Austria."],
+    ["1719–1722", "French control", "France captures Pensacola during a war with Spain, then burns it before returning it."],
+    ["1763–1781", "British rule", "Spain gives Florida to Britain and Pensacola becomes the capital of British West Florida. In 1764 a British engineer lays out the downtown street grid that Palafox Street still follows."],
+    ["1781", "Spain retakes the city", "During the American Revolution, Spanish forces capture Pensacola from the British in the Battle of Pensacola."],
+    ["Early 1800s", "Julee Panton’s home", "Julee Panton, a free woman of color who made her living baking and making candles, owns a small house near today’s Historic Pensacola Village. It is now Julee Cottage, a Black history museum."],
+  ]],
+  ["American Pensacola (1821–1913)", [
+    ["1821", "Florida becomes American", "After Spain sells Florida to the United States, Andrew Jackson takes over at Pensacola. The federal government soon builds a Navy Yard here."],
+    ["1830s", "Fort Pickens is built", "The Army builds Fort Pickens on Santa Rosa Island, using more than 21 million bricks."],
+    ["1859", "The lighthouse is lit", "The current Pensacola Lighthouse shines for the first time on January 1."],
+    ["1861–1865", "Civil War", "Florida joins the Confederacy. Confederate troops take the lighthouse and Forts Barrancas and McRee, but Union troops hold Fort Pickens. The Union blockades the bay and regains Pensacola in 1862."],
+    ["1874", "Mardi Gras begins", "Pensacola holds its first Mardi Gras, inspired by the celebrations in nearby Mobile."],
+    ["About 1880", "Timber and red snapper", "Pensacola becomes one of the Gulf Coast’s largest exporters of yellow pine lumber and red snapper."],
+    ["1886", "Geronimo at Fort Pickens", "Geronimo and other Apache prisoners arrive in October. Tourists flock to the fort to see them."],
+  ]],
+  ["The naval city (1914–1999)", [
+    ["1914", "Naval aviation begins", "In January the Navy’s new aviation unit arrives from Annapolis with seven aircraft to start a flight school. The first U.S. Naval Air Station earns the city its “Cradle of Naval Aviation” nickname."],
+    ["1925", "The Saenger Theatre opens", "The Saenger opens on Palafox Street on April 2. It still hosts concerts, touring shows and films."],
+    ["1940", "Training for war", "The Naval Air Technical Training Center opens, and Pensacola trains thousands of aviators and technicians during World War II."],
+    ["1946–1955", "The Blue Angels", "The Navy’s Blue Angels form in 1946 and make Pensacola their home base in the mid-1950s."],
+    ["1948–1967", "Colleges open", "Pensacola Junior College, now Pensacola State College, opens in 1948. The University of West Florida opens in 1967."],
+    ["1950", "The first Fiesta of Five Flags", "The city holds its first Fiesta of Five Flags in June, a heritage festival built around Luna’s 1559 landing."],
+    ["1971", "A national seashore", "Fort Pickens and nearby sites join the National Park Service’s Gulf Islands National Seashore."],
+    ["1977", "Mardi Gras returns", "After about 50 years without official city-led celebrations, Mardi Gras returns with a new committee and a Grand Parade."],
+    ["1992", "Luna’s ships are found", "Archaeologists begin recovering parts of a Spanish ship from Luna’s lost fleet in Pensacola Bay, the oldest shipwreck found in Florida waters."],
+  ]],
+  ["Storms and rediscovery (2000s to today)", [
+    ["2004", "Hurricane Ivan", "Ivan strikes on September 16. It destroys hundreds of homes on Pensacola Beach and knocks sections of the Interstate 10 bridge over the bay into the water."],
+    ["2015", "Luna’s settlement found", "A local historian and University of West Florida archaeologists locate the site of Luna’s 1559 colony in a Pensacola neighborhood."],
+    ["2020", "Hurricane Sally", "Sally brings historic flooding to downtown on September 16 and damages the new Three Mile Bridge. The city rebuilds."],
+  ]],
+];
+const HIST_TRIPS = [
+  ["Colonial and Civil War history", "Start in the old city, then cross to Santa Rosa Island for the fort that held out through the Civil War.",
+    ["Historic Pensacola Village", "Historic Downtown Pensacola", "Fort Pickens"],
+    "Tip: America’s 1st Settlement Trail is a three-mile marked route through downtown with about 20 heritage stops."],
+  ["On the Naval Air Station", "Three of the area’s biggest attractions are inside NAS Pensacola. The Blue Angels usually practice over the museum on Tuesday and Wednesday mornings from spring into fall, and watching is free.",
+    ["National Naval Aviation Museum", "Pensacola Lighthouse & Maritime Museum", "Fort Barrancas"],
+    "Tip: Base access rules and the Blue Angels schedule change, and entry can pause when parking fills. Check the museum’s website before you go."],
+  ["Family fun beyond the sand", "Animals, baseball and time on the water.",
+    ["Gulf Breeze Zoo", "Blue Wahoos baseball game", "Dolphin watching from the shore", "Kayak or paddleboard"], ""],
+  ["Downtown evenings", "Live shows, local food and nightlife in the historic center.",
+    ["Saenger Theatre show", "Seville Quarter", "McGuire's Irish Pub", "Palafox Market"], ""],
+];
+const factHtml = ([t, d]) => `<div class="fact"><h3>${t}</h3><p>${d}</p></div>`;
+async function onSave(e) {
+  const b = e.target.closest(".save");
+  if (!b) return;
+  const k = b.dataset.k;
+  if (!USER) return toast("Log in to save favorites");
+  try {
+    const had = FAV.has(k);
+    await api(had ? "fav_del" : "fav", { key: k });
+    had ? FAV.delete(k) : FAV.add(k);
+    b.textContent = had ? "Save" : "Saved";
+    b.setAttribute("aria-pressed", !had);
+    toast(had ? "Removed from favorites" : "Saved to favorites");
+  } catch (x) {
+    toast(x.message);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// About Pensacola page (four tabs). All facts verified against published sources.
+// ---------------------------------------------------------------------------
+const kv = (rows) => `<dl class="kv">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
+const blocks = (rows) => rows.map(([h, p]) => `<div class="blk"><h3>${h}</h3><p>${p}</p></div>`).join("");
+const SOURCES = `<p class="tip" style="margin-top:2rem">Facts on this page come from sources including the University of West Florida, the National Park Service, the U.S. Navy, the National Naval Aviation Museum, the U.S. Coast Guard, Florida Memory and Visit Pensacola. Hours, schedules and base-access rules change, so confirm details before you go.</p>`;
+
+function aboutOverview(box) {
+  box.innerHTML = `<p class="lead">Pensacola is the westernmost city in the Florida Panhandle, on a bay that opens to the Gulf of Mexico. It is known for sugar-white beaches, but its story is much bigger: a Spanish settlement from 1559, five flags, the Navy’s first air station, and a historic downtown that still follows a street grid laid out in 1764.</p>
+    <h2 class="mh">Pensacola at a glance</h2>
+    ${kv([
+      ["Where it is", "The westernmost city in the Florida Panhandle, near the Alabama border. It is the county seat of Escambia County."],
+      ["Who lives here", "About 54,000 people live in the city itself (54,312 in the 2020 census), and more than 450,000 live in the greater Pensacola area."],
+      ["Nicknames", "The City of Five Flags, the Cradle of Naval Aviation, P-Cola and, more recently, “The Upside of Florida.”"],
+      ["Landmarks", "Pensacola Bay, Santa Rosa Island (home of Pensacola Beach) and Gulf Islands National Seashore."],
+      ["Big employers", "The U.S. Navy and Navy Federal Credit Union are among the largest, along with local hospitals and the University of West Florida."],
+      ["The name", "It comes from the Pensacola people, a Muskogean-speaking Native American group. Spanish records spell it Panzacola, and its original meaning is uncertain."],
+    ])}
+    <h2 class="mh">What shaped Pensacola</h2>
+    <div class="shape">${blocks([
+      ["A protected harbor", "Pensacola Bay connects to the Gulf of Mexico and gave the city a sheltered port. It drew the Spanish in 1559, and it is why the United States later built Forts Pickens, Barrancas and McRee, plus a Navy Yard, to guard it."],
+      ["The military", "The Navy Yard of the 1800s grew into Naval Air Station Pensacola, established in 1914 as the first U.S. naval air station and the Navy’s first pilot training center. The Blue Angels have been based here since the mid-1950s."],
+      ["The sea and the timber trade", "By around 1880, Pensacola was shipping out yellow pine lumber and red snapper from the Gulf. Fishing and seafood are still part of the city’s food and festivals."],
+      ["Many cultures", "Native peoples, Spanish, French, British, Creole, African American and American communities have all left their mark on the city’s food, buildings and festivals."],
+      ["Storms and rebuilding", "Hurricanes have reshaped Pensacola again and again, from the 1559 storm that wrecked Luna’s fleet to Ivan in 2004 and Sally in 2020. The city has rebuilt each time."],
+    ])}</div>
+    <h2 class="mh">Things that surprise visitors</h2><div class="facts">${HIST_FACTS.map(factHtml).join("")}</div>${SOURCES}`;
+}
+function aboutHistory(box) {
+  box.innerHTML = `<p class="lead">Few American cities have changed hands as often as Pensacola. This timeline runs from the first people on the bay to the storms and rebuilding of the 2000s.</p>
+    ${HIST_TIMELINE.map(([era, items]) => `<h2 class="mh">${era}</h2><ol class="tl">${items.map(([y, t, d]) => `<li><span class="yr">${y}</span><div><h3>${t}</h3><p>${d}</p></div></li>`).join("")}</ol>`).join("")}
+    <p class="lead">Want to walk through it? <a href="about-pensacola.html#visit">Plan your visit</a> or browse <a href="things-to-do.html#everyday">everyday things to do</a>.</p>${SOURCES}`;
+}
+function aboutCulture(box) {
+  box.innerHTML = `<p class="lead">Pensacola’s culture is a blend of Gulf Coast seafood, naval aviation, Southern hospitality and more than 450 years of layered history. Here is what to look for.</p>
+    <div class="shape">${blocks([
+      ["Mardi Gras (January and February)", "Pensacola has held its own Mardi Gras since 1874. It paused for about 50 years after 1930 and returned in 1977. The season kicks off in early January, around Twelfth Night, and the area now has more than 90 krewes."],
+      ["Fiesta Pensacola (spring and June)", "Long known as the Fiesta of Five Flags, this heritage festival began in 1949 and held its first celebration in 1950. It honors Luna’s 1559 landing and the five flags, and the Fiesta group also organizes the Crawfish Festival and the Seafood Festival."],
+      ["Gulf seafood", "Red snapper once made Pensacola a major fishing port, and Gulf seafood is still the heart of local menus, from fish markets to waterfront restaurants. See <a href='food-and-drink.html'>Eat &amp; Shop</a>."],
+      ["Black history and heritage", "Julee Cottage, in Historic Pensacola Village, was the early-1800s home of Julee Panton, a free woman of color, and is now the Black History Museum of West Florida. In the early 1900s the Belmont-DeVilliers neighborhood grew into a thriving Black business and entertainment district, and the African-American Heritage Trail and the DeVilliers Cultural Heritage Museum tell more of the story."],
+      ["Naval aviation", "The Blue Angels are based here, and they usually practice over the Naval Air Station on Tuesday and Wednesday mornings from spring into fall. The National Naval Aviation Museum is free, with more than 150 restored aircraft."],
+      ["Downtown arts and nightlife", "The Saenger Theatre has hosted shows since 1925. Palafox Street, first laid out in 1764 as George Street, is the main downtown strip for restaurants, shops and events, including the weekly Palafox Market."],
+    ])}</div>
+    <p class="lead" style="margin-top:1.5rem">See what is happening now on the <a href="things-to-do.html#events">Events</a> tab.</p>${SOURCES}`;
+}
+function aboutVisit(box) {
+  const trips = HIST_TRIPS.map(([t, d, names, tip]) => {
+    const cards = names.map((n) => DATA.find((x) => x.n == n)).filter(Boolean).map(placeCard).join("");
+    return `<section class="trip"><h3>${t}</h3><p>${d}</p>${tip ? `<p class="tip">${tip}</p>` : ""}<div class="grid">${cards}</div></section>`;
+  }).join("");
+  box.innerHTML = `<p class="lead">A few basics to help you plan, then trip ideas that tie the history to real places you can visit.</p>
+    <h2 class="mh">Where things are</h2>
+    ${kv([
+      ["Downtown and the Historic District", "Palafox Street, Seville Square, Historic Pensacola Village, the Saenger Theatre and the waterfront."],
+      ["Pensacola Beach", "On Santa Rosa Island, across the bay. Gulf Islands National Seashore bookends the beach, with Fort Pickens to the west and Opal Beach to the east."],
+      ["Gulf Breeze", "Across Pensacola Bay on the Pensacola Bay Bridge (U.S. 98), known locally as the Three Mile Bridge."],
+      ["Naval Air Station Pensacola", "Southwest of downtown. It is home to the National Naval Aviation Museum, the Pensacola Lighthouse and Fort Barrancas. Check current base-access rules before you go."],
+      ["Perdido Key", "West of the city near the Alabama line, with Johnson Beach in Gulf Islands National Seashore."],
+    ])}
+    <h2 class="mh">Getting here and when to go</h2>
+    ${kv([
+      ["Getting here", "Pensacola International Airport (PNS) has commercial flights, and Interstate 10 runs through the area."],
+      ["Beach season", "Peak season runs from late March through early September."],
+      ["Hurricane season", "It runs from June 1 to November 30. If you travel in late summer or fall, watch the forecast and check cancellation policies."],
+      ["Festivals", "Mardi Gras season starts in early January. Fiesta Pensacola is in spring and June. Blue Angels practices run from spring into fall."],
+    ])}
+    <h2 class="mh">Plan a trip around it</h2>${trips}${SOURCES}`;
+  box.onclick = onSave;
+}
+
 const READY = init();
